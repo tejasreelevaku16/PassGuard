@@ -1,4 +1,4 @@
-
+from breach_checker import check_password_breach
 import getpass
 import math
 import re
@@ -240,6 +240,7 @@ def get_suggestions(pw):
 # DISPLAY PASSWORD ANALYSIS
 # ---------------------------------
 
+
 def analyze_password(pw):
     score = calculate_score(pw)
     strength = get_strength(score)
@@ -247,15 +248,29 @@ def analyze_password(pw):
     warnings = get_pattern_warnings(pw)
     suggestions = get_suggestions(pw)
 
-    print("\n========== PASSGUARD ==========")
+    # Check whether the password appeared in known breaches
+    breach_result = check_password_breach(pw)
 
+    print("\n========== PASSGUARD ==========")
     print("Password Score:", score, "/ 7")
     print("Password Strength:", strength)
     print("Estimated Entropy:", entropy, "bits")
 
+    print("\n========== BREACH CHECK ==========")
+
+    if breach_result["status"] == "breached":
+        print("Breach Status: BREACHED")
+        print("Times Found:", breach_result["count"])
+        print("Warning: Do not use this password.")
+    elif breach_result["status"] == "not_found":
+        print("Breach Status: Not found in known breaches.")
+        print("No matching breach record was returned.")
+    else:
+        print("Breach Status: Check unavailable.")
+        print(breach_result["message"])
+
     if warnings:
         print("\nDetected Patterns:")
-
         for warning in warnings:
             print("-", warning)
     else:
@@ -263,14 +278,12 @@ def analyze_password(pw):
 
     if suggestions:
         print("\nSuggestions to improve:")
-
         for tip in suggestions:
             print("-", tip)
     else:
         print("\nYour password meets all basic checks!")
 
     print("===============================")
-
 
 # ---------------------------------
 # MAIN FUNCTION

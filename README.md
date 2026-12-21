@@ -1,179 +1,224 @@
-# 🔐 PassGuard – Password Strength Checker
+# 🔐 PassGuard – Password Strength & Breach Checker
 
-## 📌 About the Project
+PassGuard is a Python-based password security analysis tool that evaluates password strength, identifies predictable patterns, estimates password entropy, and checks whether a password has appeared in known data breaches.
 
-PassGuard is a command-line Python application that evaluates password strength using password length, character variety, estimated entropy, and predictable password patterns.
+The project is developed incrementally, combining fundamental password security concepts with practical cybersecurity techniques.
 
-It identifies common password words, keyboard sequences, repeated characters, and year patterns to help users understand potential password weaknesses.
+## 🚀 Features
 
-## ✨ Features
-
-### Week 1 – Basic Password Analysis
-- Password length evaluation.
-- Lowercase letter detection.
-- Uppercase letter detection.
-- Number detection.
-- Special character detection.
-- Password strength classification (Weak, Medium, Strong).
-- Suggestions for improving password strength.
-- Hidden password input using Python's `getpass` module.
+### Week 1 – Basic Password Strength Analysis
+- Checks password length.
+- Detects lowercase and uppercase letters.
+- Identifies numeric characters.
+- Detects special symbols.
+- Calculates a password strength score.
+- Classifies passwords as Weak, Medium, or Strong.
+- Provides suggestions for improving password strength.
 
 ### Week 2 – Advanced Password Analysis
-- Password entropy estimation in bits.
-- Common password detection using `common.txt`.
-- Keyboard sequence detection (e.g., `qwerty`, `1234`).
-- Repeated character detection (e.g., `aaaa`).
-- Year pattern detection (e.g., `1999`, `2024`).
-- Pattern-based score penalties.
-- Detailed password warnings and improvement suggestions.
-- Automated unit testing using `pytest`.
+- Estimates password entropy in bits.
+- Detects common passwords using a local dictionary.
+- Identifies keyboard and number sequences.
+- Detects repeated characters.
+- Identifies year patterns such as 1999 and 2024.
+- Applies score penalties for predictable patterns.
+- Provides additional security recommendations.
+
+### Week 3 – Breached Password Detection
+- Generates SHA-1 password hashes using Python's `hashlib`.
+- Integrates the Have I Been Pwned (HIBP) Pwned Passwords Range API.
+- Uses the k-anonymity model for privacy-preserving breach checks.
+- Sends only the first five characters of the SHA-1 hash.
+- Compares the remaining hash suffix locally.
+- Displays the number of known breach occurrences.
+- Handles network errors and request timeouts.
+- Uses mocked API responses for offline testing.
 
 ## 🛠️ Technologies Used
 
-- Python 3
-- pytest
-- getpass module
-- math module
-- re module
-- pathlib module
-- VS Code
-- Git and GitHub
+- **Python** – Core programming language.
+- **hashlib** – SHA-1 hashing.
+- **requests** – HTTP requests to the HIBP API.
+- **re** – Pattern detection using regular expressions.
+- **math** – Entropy calculation.
+- **pytest** – Automated testing.
+- **unittest.mock** – Mocking network requests.
+- **Git & GitHub** – Version control and project hosting.
 
-## ⚙️ How It Works
-
-PassGuard evaluates passwords using five basic checks:
-
-| Criteria | Maximum Points |
-|---|---:|
-| Length | 3 |
-| Lowercase | 1 |
-| Uppercase | 1 |
-| Digits | 1 |
-| Symbols | 1 |
-| **Total** | **7** |
-
-### Strength Classification
-
-- 0–2: Weak
-- 3–5: Medium
-- 6–7: Strong
-
-Pattern detection applies penalties to the basic score:
-
-| Detected Pattern | Penalty |
-|---|---:|
-| Common password word | -2 |
-| Keyboard or number sequence | -2 |
-| Repeated characters | -1 |
-| Year pattern | -1 |
-
-The final score cannot fall below zero.
-
-### Password Entropy
-
-PassGuard estimates password entropy using:
-
-`Entropy = Length × log2(Character Pool Size)`
-
-The character pool is estimated from the character types present in the password:
-
-- Lowercase letters: 26
-- Uppercase letters: 26
-- Digits: 10
-- Special characters: 32
-
-Entropy is displayed in bits as an estimate of theoretical guessing difficulty. It assumes randomly selected characters and does not account for predictable human password choices. Pattern detection provides additional checks for this reason.
-
-## 📁 Project Structure
+## 📂 Project Structure
 
 ```text
 PassGuard/
 │
 ├── passguard.py
+├── breach_checker.py
 ├── common.txt
 ├── test_passguard.py
+├── test_breach_checker.py
 ├── README.md
 ├── .gitignore
-├── .github/
 └── venv/
 ```
 
-## 🚀 How to Run
+## ⚙️ Installation and Setup
 
-1. Clone the repository:
+### 1. Clone the repository
 
-   `git clone YOUR_GITHUB_REPOSITORY_URL`
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+```
 
-2. Navigate to the project directory:
+Replace `YOUR_GITHUB_REPOSITORY_URL` with your actual GitHub repository URL.
 
-   `cd PassGuard`
+### 2. Navigate to the project directory
 
-3. Create a virtual environment:
+```bash
+cd PassGuard
+```
 
-   `py -m venv venv`
+### 3. Create a virtual environment
 
-4. Activate the environment:
+```bash
+python -m venv venv
+```
 
-   `.\venv\Scripts\Activate.ps1`
+### 4. Activate the virtual environment
 
-5. Install pytest:
+**Windows PowerShell:**
 
-   `py -m pip install pytest`
+```powershell
+.\venv\Scripts\Activate.ps1
+```
 
-6. Run the application:
+**Linux/macOS:**
 
-   `py passguard.py`
+```bash
+source venv/bin/activate
+```
 
-7. Run automated tests:
+### 5. Install dependencies
 
-   `py -m pytest -v`
+```bash
+python -m pip install requests pytest
+```
 
-## 🧪 Testing
+## ▶️ Running PassGuard
 
-PassGuard includes automated unit tests using pytest.
+Start the application using:
 
-The test suite covers:
+```bash
+python passguard.py
+```
 
-- Password length validation.
-- Character variety checks.
+PassGuard securely accepts password input through Python's `getpass` module, so the password is not displayed while typing in a compatible terminal.
+
+The application displays:
+
+- Password score.
+- Password strength.
+- Estimated entropy.
+- Detected predictable patterns.
+- Improvement suggestions.
+- Breach detection status.
+- Number of known breach occurrences, when available.
+
+## 🧠 How Password Entropy Is Estimated
+
+PassGuard estimates password entropy using:
+
+**Entropy = Password Length × log₂(Character Pool Size)**
+
+The character pool is estimated based on the character categories present in the password:
+
+| Character category | Pool size |
+|---|---:|
+| Lowercase letters | 26 |
+| Uppercase letters | 26 |
+| Digits | 10 |
+| Special symbols | 32 |
+
+The estimated entropy is calculated using Python's `math.log2()` function.
+
+**Note:** This is an estimate based on assumed random character selection. It may overestimate the actual security of predictable or human-created passwords.
+
+## 🔒 How Breach Detection Works
+
+PassGuard uses the [Have I Been Pwned Pwned Passwords API](https://haveibeenpwned.com/Passwords) to check whether a password has appeared in known data breaches.
+
+The process follows these steps:
+
+1. The entered password is converted into an uppercase SHA-1 hash.
+2. The hash is split into a five-character prefix and a remaining suffix.
+3. Only the five-character prefix is sent to the HIBP range API.
+4. The API returns matching hash suffixes and their occurrence counts.
+5. PassGuard compares the returned suffixes locally.
+6. If a match is found, the breach occurrence count is displayed.
+
+### Privacy and Security
+
+PassGuard uses the k-anonymity approach to reduce the information exposed during a breach lookup.
+
+- The original password is never sent to HIBP.
+- The complete SHA-1 hash is never sent to HIBP.
+- Only the first five characters of the hash are transmitted.
+- The remaining hash suffix is compared locally.
+- API requests use a timeout and handle network failures gracefully.
+
+SHA-1 is used here specifically because the HIBP range API requires it. It should not be used as a password-storage hashing algorithm.
+
+A password not found in the HIBP response is not guaranteed to be safe or uncompromised.
+
+## 🧪 Running Automated Tests
+
+PassGuard includes automated tests for password analysis and breach detection.
+
+Run the complete test suite:
+
+```bash
+python -m pytest -v
+```
+
+The tests cover:
+
+- Password length and character checks.
 - Entropy calculation.
 - Common password detection.
 - Keyboard sequence detection.
 - Repeated character detection.
 - Year pattern detection.
-- Weak password classification.
-- Medium password classification.
-- Strong password classification.
+- Weak, Medium, and Strong classifications.
+- Breached password detection.
+- Passwords with no matching breach record.
+- Verification that only the five-character hash prefix is sent.
+- Timeout handling.
+- Network connection error handling.
 
-**Current test result: 10 passed.**
+Network requests are mocked using `unittest.mock.patch`, allowing the breach detection tests to run without an internet connection.
 
-## 🔒 Security and Ethical Notice
+## 📌 Limitations
 
-This project is intended for local password-strength evaluation and educational purposes only.
+- Entropy is an estimate and does not represent guaranteed password randomness.
+- Pattern detection uses predefined rules and may not identify every predictable password.
+- HIBP only reports records available in its breach corpus.
+- A network connection is required for live breach checks.
+- An unavailable API does not mean that a password is safe.
+- SHA-1 is used only for compatibility with the HIBP range API, not for secure password storage.
 
-PassGuard does not store or print the password entered by the user.
+## 🎯 Project Objective
 
-Testing, scanning, or attempting to access systems without ownership or explicit permission is illegal and unethical.
+The objective of PassGuard is to understand and demonstrate practical password security concepts through Python programming.
 
-## ⚠️ Limitations
+The project explores password complexity, entropy estimation, predictable pattern detection, hashing, k-anonymity, API integration, exception handling, and automated testing.
 
-- The scoring system is an educational heuristic, not a standardized security measurement.
-- Entropy is a theoretical estimate and may overstate the strength of predictable passwords.
-- Pattern detection uses a limited collection of known patterns.
-- It does not currently check against online compromised-password databases.
-- It does not guarantee protection against password guessing or account compromise.
+## 👩‍💻 Developer
 
-## 👩‍💻 Author
+**Tejasree Levaku**
 
-Teja Sree Levaku
+B.Tech – Computer Science and Engineering  
+Cybersecurity Enthusiast
 
-## 📚 Learning Outcomes
+GitHub: [tejasreelevaku16](https://github.com/tejasreelevaku16)
 
-- Python functions and modular programming.
-- String handling and character validation.
-- Password entropy fundamentals.
-- Regular expressions and pattern detection.
-- File handling in Python.
-- Unit testing using pytest.
-- Secure terminal input.
-- Git and GitHub workflow.
+---
+
+*PassGuard is an educational cybersecurity project. It is intended to demonstrate password analysis and breach lookup concepts, not to replace a professional password security solution.*
