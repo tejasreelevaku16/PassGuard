@@ -80,3 +80,23 @@ def test_strong_password():
 
     assert calculate_score(password) == 6
     assert get_strength(calculate_score(password)) == "Strong"
+from unittest.mock import patch
+from passguard import analyze_password
+
+
+def test_passguard_handles_breach_api_failure(capsys):
+
+    with patch(
+        "passguard.check_password_breach",
+        return_value={
+            "status": "error",
+            "message": "Unable to check password breaches."
+        }
+    ):
+        analyze_password("StrongPassword123!")
+
+    output = capsys.readouterr().out
+
+    assert "Password Strength:" in output
+    assert "Check unavailable" in output
+    assert "Unable to check password breaches" in output
